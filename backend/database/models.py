@@ -1,12 +1,12 @@
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, Field
-from datetime import datetime
+from datetime import datetime, timezone
 
 class CampaignBrief(BaseModel):
-    game_name: str = Field(..., example="Royal Match")
-    market: str = Field(default="USA", example="USA")
-    goal: str = Field(default="User Acquisition / High CTR", example="Increase installs")
-    target_audience: str = Field(default="Casual Gamers, Puzzle Enthusiasts 25-45", example="Puzzle gamers")
+    game_name: str = Field(..., json_schema_extra={"example": "Royal Match"})
+    market: str = Field(default="USA", json_schema_extra={"example": "USA"})
+    goal: str = Field(default="User Acquisition / High CTR", json_schema_extra={"example": "Increase installs"})
+    target_audience: str = Field(default="Casual Gamers, Puzzle Enthusiasts 25-45", json_schema_extra={"example": "Puzzle gamers"})
     competitor_focus: Optional[List[str]] = Field(default=["Candy Crush", "Homescapes", "Monopoly Go"])
     tone: Optional[str] = Field(default="Engaging, High Urgency, Satisfying")
 
@@ -75,4 +75,4 @@ class MarketingBrainState(BaseModel):
     copywriting: Optional[CopywritingOutput] = None
     visual: Optional[VisualPromptOutput] = None
     evaluation: Optional[CriticEvaluation] = None
-    created_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
