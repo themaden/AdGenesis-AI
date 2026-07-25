@@ -11,6 +11,7 @@ export const RagExplorer: React.FC = () => {
     setIsLoading(true);
     try {
       const res = await fetch(`http://localhost:8000/api/knowledge/search?q=${encodeURIComponent(searchQuery)}`);
+      if (!res.ok) throw new Error('Backend not reachable');
       const data = await res.json();
       setResults(data.results || []);
     } catch (err) {
@@ -81,31 +82,32 @@ export const RagExplorer: React.FC = () => {
         </div>
         <button
           type="submit"
-          className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition flex items-center gap-1.5"
+          disabled={isLoading}
+          className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition flex items-center gap-1.5 disabled:opacity-50"
         >
-          Query Embeddings
+          {isLoading ? 'Searching...' : 'Query Embeddings'}
         </button>
       </form>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {results.map((item, idx) => (
+        {results?.map((item, idx) => (
           <div key={idx} className="glass-card p-4 rounded-xl border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-indigo-300">{item.data.game}</span>
+              <span className="text-xs font-bold text-indigo-300">{item.data?.game || 'Competitor'}</span>
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800">
                 Score: {item.score}
               </span>
             </div>
 
-            <p className="text-xs text-slate-300 font-medium">"{item.data.hook}"</p>
-            <p className="text-[11px] text-slate-400">{item.data.analysis}</p>
+            <p className="text-xs text-slate-300 font-medium">"{item.data?.hook}"</p>
+            <p className="text-[11px] text-slate-400">{item.data?.analysis}</p>
 
             <div className="pt-2 flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-800/60">
               <span className="flex items-center gap-1 text-amber-400 font-semibold">
-                <Flame className="w-3 h-3" /> {item.data.ctr_performance}
+                <Flame className="w-3 h-3" /> {item.data?.ctr_performance}
               </span>
               <span className="flex items-center gap-1 text-emerald-400">
-                <TrendingUp className="w-3 h-3" /> {item.data.ad_type}
+                <TrendingUp className="w-3 h-3" /> {item.data?.ad_type}
               </span>
             </div>
           </div>
